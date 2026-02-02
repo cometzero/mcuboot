@@ -40,13 +40,6 @@ static bool saved_bootinfo = false;
 #endif
 
 #if !defined(MCUBOOT_CUSTOM_DATA_SHARING_FUNCTION)
-/**
- * @var shared_memory_init_done
- *
- * @brief Indicates whether shared memory area was already initialized.
- *
- */
-static bool shared_memory_init_done;
 
 /* See in boot_record.h */
 int
@@ -69,11 +62,10 @@ boot_add_data_to_shared_area(uint8_t        major_type,
     /* Check whether first time to call this function. If does then initialise
      * shared data area.
      */
-    if (!shared_memory_init_done) {
+    if (boot_data->header.tlv_magic != SHARED_DATA_TLV_INFO_MAGIC) {
         memset((void *)MCUBOOT_SHARED_DATA_BASE, 0, MCUBOOT_SHARED_DATA_SIZE);
         boot_data->header.tlv_magic   = SHARED_DATA_TLV_INFO_MAGIC;
         boot_data->header.tlv_tot_len = SHARED_DATA_HEADER_SIZE;
-        shared_memory_init_done = true;
     }
 
     /* Check whether TLV entry is already added.
