@@ -464,7 +464,7 @@ boot_img_num_sectors(const struct boot_loader_state *state, size_t slot)
  * Offset of the slot from the beginning of the flash device.
  */
 static inline uint32_t
-boot_img_slot_off(struct boot_loader_state *state, size_t slot)
+boot_img_slot_off(const struct boot_loader_state *state, size_t slot)
 {
     return flash_area_get_off(BOOT_IMG_AREA(state, slot));
 }
