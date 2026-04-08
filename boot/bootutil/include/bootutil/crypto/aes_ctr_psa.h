@@ -61,7 +61,7 @@ static inline int import_key_for_ctr(bootutil_aes_ctr_context *ctx)
     return (int)status;
 }
 
-static inline int set_iv_for_ctr(bootutil_aes_ctr_context *ctx, uint8_t *counter)
+static inline int set_iv_for_ctr(bootutil_aes_ctr_context *ctx, const uint8_t *counter)
 {
     psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
     ctx->op = psa_cipher_operation_init();
