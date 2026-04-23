@@ -4,6 +4,7 @@ Tests for PKCS11 keys
 # SPDX-License-Identifier: Apache-2.0
 
 import io
+import os
 import os.path
 import pkcs11
 import pkcs11.exceptions
@@ -12,8 +13,12 @@ import tempfile
 import unittest
 
 from datetime import datetime
+from cryptography.hazmat.primitives.serialization import (
+    load_der_public_key,
+    load_pem_public_key,
+)
 from pkcs11.util import ec
-from urllib.parse import quote
+from urllib.parse import quote_from_bytes
 
 sys.path.insert(0, os.path.abspath(
     os.path.join(os.path.dirname(__file__), '../..')))
@@ -72,12 +77,16 @@ class EcKeyGeneration(unittest.TestCase):
                 local=True
             )
             timestamp = datetime.now().isoformat()
+            self.key_id = os.urandom(16)
             pubkey, privkey = ecparams.generate_keypair(
                 store=True,
+                id=self.key_id,
                 label=f"imgtool.py test key {timestamp}"
             )
-            self.key_id = privkey.id
-        self.pkcs11_uri = f"pkcs11:serial={self.serial};id={quote(self.key_id)}"
+            self.assertEqual(privkey.id, self.key_id)
+        self.pkcs11_uri = (
+            f"pkcs11:serial={self.serial};id={quote_from_bytes(self.key_id)}"
+        )
 
     def tname(self, base):
         return os.path.join(
@@ -147,6 +156,19 @@ class EcKeyGeneration(unittest.TestCase):
         self.assertIn(
             "ECDSAP384_PUB_KEY",
             rustcode.getvalue(),
+        )
+
+    def test_get_public_pem(self):
+        k = PKCS11(uri=self.pkcs11_uri)
+
+        public_pem = k.get_public_pem()
+        public_from_pem = load_pem_public_key(public_pem)
+        public_from_der = load_der_public_key(k.get_public_bytes())
+
+        self.assertTrue(public_pem.startswith(b"-----BEGIN PUBLIC KEY-----\n"))
+        self.assertEqual(
+            public_from_pem.public_numbers(),
+            public_from_der.public_numbers(),
         )
 
     def test_sig(self):

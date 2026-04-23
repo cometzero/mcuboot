@@ -76,7 +76,7 @@ class PKCS11(KeyClass):
         except RuntimeError:
             raise RuntimeError(f"PKCS11 module {pkcs11_module_path} not loaded.")
 
-        if 'serial' in params:
+        if b'serial' in params:
             self.token = lib.get_token(token_serial=params[b'serial'])
         else:
             self.token = lib.get_token(token_label=params[b'token'].decode('utf-8'))
@@ -104,7 +104,19 @@ class PKCS11(KeyClass):
             key = pkcs11.util.ec.encode_ec_public_key(pub)
         return key
 
-    def get_private_bytes(self, minimal):
+    def get_public_pem(self):
+        """Return the public key in PEM encoding.
+
+        This keeps API compatibility with KeyClass.emit_public_pem(), which
+        expects all key implementations to provide get_public_pem().
+        """
+        public_key = load_der_public_key(self.get_public_bytes())
+        return public_key.public_bytes(
+            encoding=Encoding.PEM,
+            format=PublicFormat.SubjectPublicKeyInfo
+        )
+
+    def get_private_bytes(self, minimal, format=None):
         self._unsupported('get_private_bytes')
 
     def export_private(self, path, passwd=None):
@@ -112,22 +124,7 @@ class PKCS11(KeyClass):
 
     def export_public(self, path):
         """Write the public key to the given file."""
-        with self.token.open(user_pin=self.user_pin) as session:
-            pub = session.get_key(
-                id=self.key_id,
-                label=self.key_label,
-                key_type=pkcs11.KeyType.EC,
-                object_class=pkcs11.ObjectClass.PUBLIC_KEY
-            )
-            # Encode to DER
-            der_bytes = pkcs11.util.ec.encode_ec_public_key(pub)
-
-            # Convert to PEM using cryptography
-            public_key = load_der_public_key(der_bytes)
-            pem = public_key.public_bytes(
-                encoding=Encoding.PEM,
-                format=PublicFormat.SubjectPublicKeyInfo
-            )
+        pem = self.get_public_pem()
 
         with open(path, 'wb') as f:
             f.write(pem)

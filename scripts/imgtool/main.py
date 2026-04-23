@@ -32,6 +32,7 @@ from imgtool.dumpinfo import dump_imginfo
 from imgtool.version import decode_version
 
 from .keys import ECDSAUsageError, Ed25519UsageError, RSAUsageError, X25519UsageError
+from .keys.imgtool_keys_pkcs11 import PKCS11UsageError
 
 comp_default_dictsize=131072
 comp_default_pb=2
@@ -220,7 +221,8 @@ def getpriv(key, minimal, format):
         print("Invalid passphrase")
     try:
         key.emit_private(minimal, format)
-    except (RSAUsageError, ECDSAUsageError, Ed25519UsageError, X25519UsageError) as e:
+    except (RSAUsageError, ECDSAUsageError, Ed25519UsageError, X25519UsageError,
+            PKCS11UsageError) as e:
         raise click.UsageError(e) from e
 
 
@@ -502,8 +504,7 @@ def sign(key, public_key_format, align, version, pad_sig, header_size,
 
     enckey = load_key(encrypt) if encrypt else None
 
-
-    first_key = loaded_keys[0]
+    first_key = loaded_keys[0] if loaded_keys else None
     if enckey and key and ((isinstance(first_key, keys.ECDSA256P1) and
          not isinstance(enckey, keys.ECDSA256P1Public))
        or (isinstance(first_key, keys.ECDSA384P1) and
