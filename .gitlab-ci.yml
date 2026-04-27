@@ -1,0 +1,17 @@
+stages:
+  - check_bumped
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+
+include:
+  - project: software/rse-sw/rse_fw
+    ref: main
+    file: /ci/submodule.yml
+
+check_rse_fw_submodule_mr:
+  extends: .check_rse_fw_submodule_mr
+  stage: check_bumped
+  variables:
+    RSE_FW_SUBMODULE_PATH: lib/ext/mcuboot/repo
