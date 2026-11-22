@@ -42,7 +42,9 @@
 #include "bootutil/image.h"
 #include "bootutil/enc_key.h"
 #include "bootutil/sign_key.h"
+#if !defined(MCUBOOT_USE_PSA_CRYPTO) || !defined(MCUBOOT_ENCRYPT_KW)
 #include "bootutil/crypto/common.h"
+#endif
 #include "bootutil/bootutil_log.h"
 
 BOOT_LOG_MODULE_DECLARE(mcuboot);

@@ -75,11 +75,11 @@ static inline int bootutil_aes_kw_unwrap(bootutil_aes_kw_context *ctx, const uin
     psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
     psa_key_id_t output_key_id = PSA_KEY_ID_NULL;
     size_t output_key_len = 0;
-    psa_key_attributes_t key_attributes;
+    psa_key_attributes_t key_attributes = PSA_KEY_ATTRIBUTES_INIT;
 
     psa_set_key_algorithm(&key_attributes, PSA_ALG_CTR);
     psa_set_key_type(&key_attributes, PSA_KEY_TYPE_AES);
-    psa_set_key_usage_flags(&key_attributes, (PSA_KEY_USAGE_ENCRYPT | PSA_KEY_USAGE_DECRYPT));
+    psa_set_key_usage_flags(&key_attributes, (PSA_KEY_USAGE_EXPORT | PSA_KEY_USAGE_ENCRYPT | PSA_KEY_USAGE_DECRYPT));
 
     status = psa_unwrap_key(&key_attributes, ctx->key_id, PSA_ALG_ECB_NO_PADDING,
                              wrapped_key, wrapped_key_len, &output_key_id);
@@ -88,11 +88,8 @@ static inline int bootutil_aes_kw_unwrap(bootutil_aes_kw_context *ctx, const uin
     }
 
     status = psa_export_key(output_key_id, key, key_len, &output_key_len);
-    if (status != PSA_SUCCESS) {
-        return status;
-    }
-
-    return status;
+    psa_status_t destroy_status = psa_destroy_key(output_key_id);
+    return status == PSA_SUCCESS ? destroy_status : status;
 }
 
 #endif /* MCUBOOT_USE_PSA_OR_MBED_TLS */

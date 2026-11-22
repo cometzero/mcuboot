@@ -17,9 +17,7 @@ extern "C" {
 #endif
 
 typedef struct {
-    psa_cipher_operation_t op;
-    psa_key_id_t key_id;
-    uint8_t key[BOOTUTIL_CRYPTO_AES_CTR_KEY_SIZE];
+    uint8_t key[BOOT_ENC_KEY_SIZE];
 } bootutil_aes_ctr_context;
 
 void bootutil_aes_ctr_init(bootutil_aes_ctr_context *ctx);

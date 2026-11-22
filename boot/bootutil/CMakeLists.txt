@@ -45,3 +45,7 @@ if(CONFIG_BOOT_RAM_LOAD)
             src/ram_load.c
     )
 endif()
+
+if(MCUBOOT_USE_PSA_CRYPTO AND MCUBOOT_ENCRYPT_KW)
+    target_sources(bootutil PRIVATE src/aes_ctr_kw_psa.c)
+endif()
